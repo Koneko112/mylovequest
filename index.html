@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Квест для любимой ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --main-pink: #ff4d6d; --light-pink: #ff8fa3; --bg-color: #fff0f3; }
+        body { margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; color: #444; }
+        #game-container { width: 85%; max-width: 400px; background: white; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2); text-align: center; position: relative; z-index: 10; }
+        h1 { color: var(--main-pink); font-size: 18px; margin-bottom: 15px; }
+        p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+        .btn { background: var(--main-pink); color: white; border: none; padding: 15px 20px; border-radius: 50px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3); margin-top: 10px; -webkit-tap-highlight-color: transparent; }
+        input[type="text"], textarea { width: 100%; padding: 12px; margin-bottom: 10px; border: 2px solid var(--light-pink); border-radius: 12px; box-sizing: border-box; font-size: 16px; outline: none; text-align: center; font-family: inherit; }
+        .hidden { display: none !important; }
+        #puzzle-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; width: 280px; height: 280px; margin: 15px auto; border: 3px solid var(--main-pink); background: #eee; }
+        .puzzle-piece { width: 100%; height: 100%; background-size: 280px 280px; cursor: pointer; }
+        .selected { outline: 3px solid #6decb9; z-index: 100; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        .heart { position: absolute; color: var(--light-pink); font-size: 20px; animation: move linear infinite; z-index: 1; opacity: 0.5; pointer-events: none; }
+        @keyframes move { from { transform: translateY(100vh); } to { transform: translateY(-10vh); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.mfiles.co.uk/mp3-downloads/beethoven-moonlight-sonata-1st-movement.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="game-container">        <div id="step-1">
+            <h1>Привет, солнышко! ❤️</h1>
+            <p>Это твой котик, я решил сделать тебе маленький квестик, он про нас...</p>
+            <button class="btn" onclick="startQuest()">Перейти к квесту</button>
+        </div>
+
+        <div id="step-2" class="hidden">
+            <h1>Задание №1</h1>
+            <p>Я хочу сказать тебе спасибо за то, что ты была рядом! Пройдем это вместе?</p>
+            <button class="btn" onclick="showStep(3)">Поехали!</button>
+        </div>
+
+        <div id="step-3" class="hidden">
+            <p>Наш локальный мем, когда надо успокоить?</p>
+            <input type="text" id="ans1" placeholder="Ответ...">
+            <button class="btn" onclick="checkAnswer(1, 'флешка в ебало', 3)">Проверить</button>
+        </div>
+
+        <div id="step-4" class="hidden">
+            <p>Дата наших отношений? (11.06)</p>
+            <input type="text" id="ans2" placeholder="ДД.ММ">
+            <button class="btn" onclick="checkAnswer(2, '11.06', 4)">Далее</button>
+        </div>
+
+        <div id="step-5" class="hidden">
+            <p>Как ты обычно называешь меня?</p>
+            <input type="text" id="ans3">
+            <button class="btn" onclick="checkAnswer(3, 'ANY', 5)">Далее</button>
+        </div>
+
+        <div id="step-6" class="hidden">
+            <p>Что мне нравится в тебе?</p>
+            <input type="text" id="ans4">
+            <button class="btn" onclick="checkAnswer(4, 'ANY', 6)">Завершить задание</button>
+        </div>
+
+        <div id="step-7" class="hidden">
+            <h1>Ты умничка! 🎉</h1>
+            <button class="btn" onclick="showStep(8)">Второе задание</button>
+        </div>
+
+        <div id="step-8" class="hidden">
+            <p>Персонажи из геншина в Фонтейне?</p>
+            <input type="text" id="ans5" placeholder="Вареса и Флинс">
+            <button class="btn" onclick="checkAnswer(5, 'Вареса и Флинс', 8)">Ответить</button>
+        </div>
+
+        <div id="step-9" class="hidden">
+            <p>Какой регион мы закрывали?</p>
+            <input type="text" id="ans6">
+            <button class="btn" onclick="checkAnswer(6, 'Нод Край', 9)">Далее</button>
+        </div>
+
+        <div id="step-10" class="hidden">
+            <h1>Собери пазл 🧩</h1>
+            <p>Нажимай на детали, чтобы менять их местами</p>
+            <div id="puzzle-board"></div>
+            <p id="puzzle-status"></p>
+        </div>
+
+        <div id="step-11" class="hidden">
+            <p>Если я кот, то ты кто?</p>
+            <input type="text" id="ans7">
+            <button class="btn" onclick="checkAnswer(7, 'зайка', 11)">Ответить</button>
+        </div>
+
+        <div id="step-12" class="hidden">
+            <p>Как мы назвали наш первый нож?</p>
+            <input type="text" id="ans8">
+            <button class="btn" onclick="checkKnifeAnswer()">Ответить</button>
+        </div>
+
+        <div id="step-13" class="hidden">
+            <h1>Как нам всё вернуть? 💭</h1>
+            <textarea id="ans9" rows="4"></textarea>
+            <button class="btn" onclick="checkAnswer(9, 'ANY', 13)">Закончить</button>
+        </div>
+
+        <div id="step-14" class="hidden">
+            <h1>Я тебя люблю! 💖</h1>
+            <p>Ты прошла всё! Ты самая лучшая девочка на свете.</p>
+            <p style="font-size: 30px;">🐱 & 🐰</p>
+            <button class="btn" onclick="location.reload()">Начать сначала</button>
+        </div>
+    </div>
+
+    <script>
+        // ВАЖНО: Вставь сюда ссылку (только ту часть, которая начинается на https и кончается на .jpg)
+        let photoUrl = "https://i.ibb.co/XxNZH0BQ/2026-05-19-211742.png"; 
+
+        function startQuest() {
+            document.getElementById('bgMusic').play().catch(() => {});showStep(2);
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('#game-container > div').forEach(s => s.classList.add('hidden'));
+            document.getElementById('step-' + step).classList.remove('hidden');
+            if(step === 10) initPuzzle();
+        }
+
+        function checkAnswer(num, correct, currentStep) {
+            let val = document.getElementById('ans' + num).value.toLowerCase().trim();
+            if (correct === 'ANY' && val.length > 0) showStep(currentStep + 1);
+            else if (val === correct.toLowerCase()) showStep(currentStep + 1);
+            else alert("Почти! Попробуй еще раз ❤️");
+        }
+
+        function checkKnifeAnswer() {
+            let val = document.getElementById('ans8').value.toLowerCase().trim();
+            if (val === 'everlasting love' || val === 'вечная любовь') showStep(13);
+            else alert("Вспомни название!");
+        }
+
+        function initPuzzle() {
+            const board = document.getElementById('puzzle-board');
+            board.innerHTML = '';
+            let pieces = Array.from({length: 16}, (_, i) => i).sort(() => Math.random() - 0.5);
+            pieces.forEach((pos, index) => {
+                const p = document.createElement('div');
+                p.className = 'puzzle-piece';
+                p.dataset.correct = pos;
+                p.style.backgroundImage = `url('${photoUrl}')`;
+                p.style.backgroundPosition = `-${(pos % 4) * 70}px -${Math.floor(pos / 4) * 70}px`;
+                p.onclick = () => onPieceClick(p);
+                board.appendChild(p);
+            });
+        }
+
+        let selected = null;
+        function onPieceClick(p) {
+            if (!selected) {
+                selected = p; p.classList.add('selected');
+            } else {
+                let tBg = p.style.backgroundPosition, tCor = p.dataset.correct;
+                p.style.backgroundPosition = selected.style.backgroundPosition;
+                p.dataset.correct = selected.dataset.correct;
+                selected.style.backgroundPosition = tBg;
+                selected.dataset.correct = tCor;
+                selected.classList.remove('selected'); selected = null;
+                if (Array.from(document.querySelectorAll('.puzzle-piece')).every((el, i) => parseInt(el.dataset.correct) === i)) {
+                    setTimeout(() => showStep(11), 1000);
+                }
+            }
+        }
+
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.className = 'heart'; h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }, 500);
+    </script>
+</body>
+</html>
